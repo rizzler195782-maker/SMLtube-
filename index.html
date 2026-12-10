@@ -665,6 +665,36 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .chat-form { display: flex; gap: 10px; }
 .chat-form input { flex: 1 1 auto; min-height: 46px; }
 
+/* ---------- wiki search bar (SML AI) ---------- */
+.wk-search { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.wk-field { position: relative; flex: 1 1 auto; min-width: 0; }
+.wk-field input {
+    width: 100%; min-height: 50px; padding: 10px 14px; font: inherit; font-weight: 600; font-size: 17px;
+    color: var(--ink); background: var(--panel-alt); border: 4px solid var(--line); border-radius: 14px;
+}
+.wk-field input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wk-search .btn { min-height: 50px; }
+.wk-suggest {
+    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 4px; list-style: none;
+    max-height: 300px; overflow-y: auto; background: var(--panel); border: 3px solid var(--line); border-radius: 12px; box-shadow: 0 5px 0 var(--line);
+}
+.wk-suggest button { display: block; width: 100%; padding: 10px 12px; text-align: left; font: inherit; font-weight: 600; background: none; border: 0; border-radius: 8px; color: inherit; }
+.wk-suggest li.on button, .wk-suggest button:hover { background: var(--yellow); color: var(--on-yellow); }
+.wk-status { margin: 4px 0 12px; min-height: 20px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.wk-status button { font: inherit; font-weight: 700; text-decoration: underline; background: none; border: 0; color: inherit; padding: 0; }
+.wk-hit { padding: 12px 14px; margin-bottom: 10px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel-alt); min-width: 0; }
+.wk-hit h3 { margin: 0 0 2px; font-family: var(--display); font-weight: 400; font-size: 21px; overflow-wrap: anywhere; }
+.wk-hit h3 a { color: inherit; }
+.wk-hit p { margin: 0 0 8px; font-size: 14px; overflow-wrap: anywhere; }
+.wk-hit mark { background: var(--yellow); color: var(--on-yellow); border-radius: 3px; padding: 0 2px; }
+.wk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wk-actions a { font-size: 13px; font-weight: 700; color: inherit; }
+.wk-prev { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--line); font-size: 14px; }
+.wk-prev dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 8px; }
+.wk-prev dt { font-weight: 800; }
+.wk-prev dd { margin: 0; overflow-wrap: anywhere; }
+.wk-prev p { margin: 0 0 6px; }
+
 /* ---------- SML AI ---------- */
 .beta { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border: 2px solid var(--line); border-radius: 999px; background: var(--yellow); color: var(--on-yellow); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .6px; line-height: 1.5; }
 nav a.beta-host .beta { margin-left: 4px; }
@@ -672,6 +702,7 @@ nav a.beta-host .beta { margin-left: 4px; }
 .ai-hit:first-child { border-top: 0; }
 .ai-hit a { font-weight: 700; color: inherit; text-decoration: underline; }
 .ai-hit span { font-size: 14px; }
+.ss-bar-wrap { display: contents; }
 .ai-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .ai-chips button { font-size: 13px; font-weight: 600; padding: 6px 12px; border: 3px solid var(--line); border-radius: 999px; background: var(--panel-alt); box-shadow: 0 3px 0 var(--line); }
 .ai-chips button:hover { background: var(--yellow); color: var(--on-yellow); }
@@ -953,6 +984,7 @@ button, a, input, select { touch-action: manipulation; }
             <a href="#ai" data-tab="ai">SML AI <span class="beta">BETA</span></a>
             <a href="#chat" data-tab="chat">Chat</a>
             <a href="#stats" data-tab="stats">SML Stats</a>
+            <a href="#sitestats" data-tab="sitestats">Site Stats</a>
         </nav>
         <div class="settings-wrap">
             <button class="nav-btn" id="settingsBtn" aria-expanded="false" aria-controls="settings">⚙ Settings</button>
@@ -1350,17 +1382,41 @@ button, a, input, select { touch-action: manipulation; }
         <div id="stBody"></div>
     </section>
 
-    <!-- SML AI -->
+    <!-- SML AI (wiki search) -->
     <section class="panel panel-pad" id="ai" aria-label="SML AI">
         <div class="sec-head"><span class="coin"></span><h2>SML AI</h2><span class="beta">BETA</span></div>
-        <p class="sec-sub"><b>BETA:</b> this feature is still being tested, so it can miss things or pick the wrong page. Type a question or a few keywords. It searches the <a href="https://sml.fandom.com/wiki/SuperMarioLogan_Wiki" target="_blank" rel="noopener">SML Wiki</a> for your words and shows what it finds, with links to the pages. It only looks things up, it doesn't write its own answers.</p>
-        <div class="ai-chips" id="aiChips"></div>
-        <div class="chat-log ai-log" id="aiLog" role="log" aria-live="polite" aria-label="SML AI conversation"></div>
-        <form class="chat-form" id="aiForm">
-            <input type="text" id="aiText" maxlength="160" autocomplete="off" placeholder="Ask or type keywords, like “Cody voice”" aria-label="Question about SML">
+        <p class="sec-sub"><b>BETA:</b> still being tested, so results can be off. This is a search bar for the <a href="https://sml.fandom.com/wiki/SuperMarioLogan_Wiki" target="_blank" rel="noopener">SML Wiki</a>. Start typing to see page suggestions, then press Enter to search the whole wiki.</p>
+        <form class="wk-search" id="aiForm" role="search" autocomplete="off">
+            <div class="wk-field">
+                <input type="search" id="aiText" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Search the SML Wiki..." aria-label="Search the SML Wiki" aria-autocomplete="list" aria-controls="aiSuggest" aria-expanded="false">
+                <ul class="wk-suggest" id="aiSuggest" role="listbox" aria-label="Suggestions" hidden></ul>
+            </div>
             <button class="btn btn-red" type="submit" id="aiSend">Search</button>
         </form>
-        <div class="search-note" id="aiNote" aria-live="polite"></div>
+        <div class="ai-chips" id="aiChips"></div>
+        <div class="wk-status" id="aiNote" aria-live="polite"></div>
+        <div id="aiResults"></div>
+        <button class="btn btn-small" id="aiMore" type="button" hidden>Show more results</button>
+    </section>
+
+    <!-- SITE STATS -->
+    <section class="panel panel-pad" id="sitestats" aria-label="Site Stats">
+        <div class="sec-head"><span class="coin"></span><h2>Site Stats</h2></div>
+        <p class="sec-sub">How busy SML Tube is. Everything here is anonymous: a visit is one random id per browser, and no names or personal details are stored.</p>
+        <div class="st-grid">
+            <div class="st-tile"><div class="v" id="ssOnline">-</div><div class="l">Online right now</div><div class="s" id="ssOnlineNote">People with the site open</div></div>
+            <div class="st-tile"><div class="v" id="ssVersion">-</div><div class="l">Site version</div><div class="s" id="ssBuilt"></div></div>
+        </div>
+        <h3 class="st-sub">Visits</h3>
+        <div class="sort-tabs" id="ssRange" role="tablist" aria-label="Visit range"></div>
+        <div class="st-grid">
+            <div class="st-tile"><div class="v" id="ssVisits">-</div><div class="l" id="ssVisitsLabel">Visits</div></div>
+        </div>
+        <div class="st-years" id="ssChart" role="img" aria-label="Visits over time"></div>
+        <p class="st-note" id="ssNote"></p>
+        <div class="st-bar-row"><button class="btn btn-small" id="ssRefresh" type="button">Refresh</button><span class="chip" id="ssStatus">Not loaded</span></div>
+        <h3 class="st-sub">Recent updates</h3>
+        <ul class="st-top" id="ssLog"></ul>
     </section>
 
     <!-- CHAT -->
@@ -4570,25 +4626,13 @@ function statsOpen() {
 }
 
 // ---------------------------------------------------------------
-// SML AI (BETA): searches the SML fan wiki for the keywords in a question
+// SML AI (BETA): a search bar for the SML fan wiki
 // ---------------------------------------------------------------
 const AI_WIKIS = ["sml.fandom.com"];   // the SML Wiki: https://sml.fandom.com/wiki/SuperMarioLogan_Wiki
-const AI_STOP = new Set(("a an the of in on at to for from by with about and or but is are was were be been being am do does did done " +
-    "what whats who whos whom whose when where why how which tell me us you your my i it its this that these those there here " +
-    "please can could would should will shall has have had get gets got give know explain describe say says said happen happens " +
-    "happened mean means sml supermariologan super video videos episode episodes behind after before between most best really actually ever also just very much many some any").split(/\s+/));
-const AI_SUGGEST = ["Who is Jeffy?", "Who voices Bowser Junior?", "Who is Black Yoshi?", "What is Chef Pee Pee's real name?", "Who is Cody?"];
+const AI_TRY = ["Jeffy", "Chef Pee Pee", "Black Yoshi", "Bowser Junior", "Cody", "Brooklyn T. Guy"];
+const AI_PAGE = 10;
 let aiHost = null;
-let aiBusy = false;
-const aiCache = new Map();
-
-function aiKeywords(q) {
-    const words = q.toLowerCase().replace(/[’']s\b/g, "").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
-    const out = [];
-    for (const w of words) if (!AI_STOP.has(w)) out.push(w);   // repeats kept so "Chef Pee Pee" survives
-    return out.slice(0, 7);
-}
-const aiStem = w => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w);
+const ai = { query: "", offset: 0, more: false, run: 0, sugRun: 0, sugTimer: null, sug: [], on: -1 };
 
 async function aiApi(params) {
     const hosts = aiHost ? [aiHost] : AI_WIKIS;
@@ -4601,7 +4645,7 @@ async function aiApi(params) {
             const res = await fetch(url, { signal: ctl.signal });
             if (!res.ok) throw new Error("HTTP " + res.status);
             const data = await res.json();
-            if (data.error) throw new Error(data.error.info || "Wiki error");
+            if (data && data.error) throw new Error(data.error.info || "Wiki error");
             aiHost = host;
             return data;
         } catch (err) { lastError = err; }
@@ -4610,35 +4654,25 @@ async function aiApi(params) {
     throw lastError;
 }
 
-// Words that ask about a detail of a character (not the character itself), and what to look for on the page.
-const AI_ATTR = {
-    voic: ["voic", "actor", "played by"], actor: ["voic", "actor", "played by"], actress: ["voic", "actor", "played by"],
-    age: ["age", "years old", "born", "birth"], old: ["age", "years old", "born", "birth"],
-    born: ["born", "birth"], birthday: ["birthday", "born", "birth"],
-    real: ["real name", "full name", "born as"], nickname: ["nickname", "also known", "called"],
-    job: ["job", "work", "occupation", "profession"], occupation: ["job", "work", "occupation", "profession"],
-    first: ["first", "debut", "appear"], debut: ["first", "debut", "appear"], appear: ["first", "debut", "appear"],
-    favorite: ["favorite", "favourite", "loves", "likes"], favourite: ["favorite", "favourite", "loves", "likes"],
-    catchphrase: ["catchphrase", "says", "saying"], mother: ["mother", "mom"], mom: ["mother", "mom"],
-    father: ["father", "dad"], dad: ["father", "dad"], brother: ["brother"], sister: ["sister"],
-    wife: ["wife", "married"], husband: ["husband", "married"], girlfriend: ["girlfriend", "dating"], boyfriend: ["boyfriend", "dating"],
-    friend: ["friend"], enemy: ["enemy", "hates", "rival"], creator: ["creat", "made by", "founded"],
-    name: ["name", "called", "known as"], species: ["species", "is a"], personality: ["personality", "trait", "known for"], hobby: ["hobby", "loves", "likes"]
-};
-function aiAttr(word) {
-    const w = word.toLowerCase();
-    for (const key of Object.keys(AI_ATTR)) if (w.startsWith(key.length > 4 ? key.slice(0, key.length - 1) : key)) return AI_ATTR[key];
-    return null;
+const aiWikiUrl = t => "https://" + (aiHost || AI_WIKIS[0]) + "/wiki/" + encodeURIComponent(t.replace(/ /g, "_"));
+const aiClean = q => String(q).replace(/\s+/g, " ").trim().slice(0, 100);
+const aiNorm = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+// Search snippets come back with <span class="searchmatch">; turn those into <mark> without trusting any other markup.
+function aiSnippetNodes(html) {
+    const doc = new DOMParser().parseFromString("<div>" + String(html || "") + "</div>", "text/html");
+    return [...doc.body.firstChild.childNodes].map(n =>
+        n.nodeType === 1 && n.classList.contains("searchmatch") ? el("mark", { text: n.textContent }) : document.createTextNode(n.textContent || ""));
 }
 
 function aiSentences(html, title) {
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const sentences = [];
-    // The info box at the top of a page ("Voiced by", "Age", ...) is where most of the quick facts live.
+    const info = [], sentences = [];
+    // The info box at the top of a page ("Voiced by", "Age", ...) holds most of the quick facts.
     for (const n of doc.querySelectorAll(".pi-data")) {
-        const label = (n.querySelector(".pi-data-label") || {}).textContent;
+        const label = ((n.querySelector(".pi-data-label") || {}).textContent || "").trim();
         const value = ((n.querySelector(".pi-data-value") || {}).textContent || "").replace(/\s+/g, " ").trim();
-        if (label && value) sentences.push({ text: title + " – " + label.trim() + ": " + value, para: 0, info: true });
+        if (label && value) info.push({ label, value });
     }
     doc.querySelectorAll("script, style, table, aside, figure, sup, .reference, .mw-editsection, .toc, .navbox, .gallery, .portable-infobox, .noprint").forEach(x => x.remove());
     let para = 0;
@@ -4652,153 +4686,315 @@ function aiSentences(html, title) {
             if (t.length >= 20 && t.length <= 400) sentences.push({ text: t, para });
         }
     }
-    return sentences;
+    return { info, sentences };
 }
 
-function aiPick(sentences, attrTerms) {
-    const intro = sentences.filter(x => !x.info && x.para <= 2).slice(0, 3);
-    if (!attrTerms.length) return { picked: intro, exact: true };
-    const scored = sentences.map((x, i) => {
-        const low = x.text.toLowerCase();
-        const hits = attrTerms.filter(t => low.includes(t)).length;
-        return { x, i, score: hits ? hits + (x.info ? 3 : 0) : 0 };
-    }).filter(r => r.score > 0);
-    if (!scored.length) return { picked: intro.slice(0, 2), exact: false };
-    scored.sort((a, b) => b.score - a.score || a.i - b.i);
-    return { picked: scored.slice(0, 3).sort((a, b) => a.i - b.i).map(r => r.x), exact: true };
-}
-
-// Used when the wiki can't be reached: search the facts already inside this page.
-function aiLocalAnswer(kw) {
-    if (!kw.length) return null;
-    let best = null;
-    for (const level of Object.keys(BANK)) {
-        for (const item of BANK[level]) {
-            const hay = (item.text + " " + item.answer + " " + (item.note || "")).toLowerCase();
-            const hits = kw.filter(k => hay.includes(aiStem(k))).length;
-            if (hits && (!best || hits > best.hits)) best = { hits, item };
-        }
-    }
-    if (!best || best.hits < Math.min(2, kw.length)) return null;
-    const it = best.item;
-    return it.note ? it.note + " (Answer: " + it.answer + ")" : it.text + " " + it.answer;
-}
-
-const aiWikiUrl = t => "https://" + (aiHost || AI_WIKIS[0]) + "/wiki/" + encodeURIComponent(t.replace(/ /g, "_"));
-const aiNone = () => Object.assign(new Error("none"), { none: true });
-
-const aiDecode = html => (new DOMParser().parseFromString(String(html || ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
-
-async function aiAnswer(question) {
-    const kw = aiKeywords(question);
-    if (!kw.length) return { text: "Type a question or a few keywords about SML, like a character, a video or the channel." };
-    const attrTerms = [], ents = [];
-    for (const w of kw) { const syn = aiAttr(w); if (syn) attrTerms.push(...syn); else ents.push(w); }
-    const key = kw.join(" ");
-    if (aiCache.has(key)) return aiCache.get(key);
+const aiPreviewCache = new Map();
+async function aiPreview(title, box) {
+    box.replaceChildren(el("p", { text: "Loading preview..." }));
     try {
-        let best = null, shown = [];
-        // 1) A page named after the character or thing in the question ("Mario", "Chef Pee Pee").
-        if (ents.length) {
-            const guesses = new Set();
-            for (let n = Math.min(3, ents.length); n >= 1; n--)
-                for (let i = 0; i + n <= ents.length; i++)
-                    guesses.add(ents.slice(i, i + n).map(w => w[0].toUpperCase() + w.slice(1)).join(" "));
-            const exact = await aiApi({ action: "query", titles: [...guesses].slice(0, 20).join("|"), redirects: "1" });
-            const titles = Object.values((exact.query && exact.query.pages) || {})
-                .filter(pg => pg.pageid && !("missing" in pg))
-                .sort((a, b) => b.title.split(" ").length - a.title.split(" ").length)
-                .map(pg => pg.title).slice(0, 2);
-            for (const t of titles) {
-                const parsed = await aiApi({ action: "parse", page: t, prop: "text", redirects: "1", disableeditsection: "1" });
-                const title = (parsed.parse && parsed.parse.title) || t;
-                const sentences = aiSentences((parsed.parse && parsed.parse.text && parsed.parse.text["*"]) || "", title);
-                if (!sentences.length) continue;
-                const pick = aiPick(sentences, attrTerms);
-                const cand = { title, ...pick };
-                if (!best) best = cand;
-                if (pick.exact && pick.picked.length) { best = cand; break; }
-            }
-            if (best) shown.push(best.title);
+        let data = aiPreviewCache.get(title);
+        if (!data) {
+            const parsed = await aiApi({ action: "parse", page: title, prop: "text", redirects: "1", disableeditsection: "1" });
+            data = aiSentences((parsed.parse && parsed.parse.text && parsed.parse.text["*"]) || "", title);
+            aiPreviewCache.set(title, data);
         }
-        // 2) Search the whole wiki for the keywords and list the pages that mention them.
-        let hits = [];
-        try {
-            const found = await aiApi({ action: "query", list: "search", srsearch: kw.join(" "), srlimit: "8", srnamespace: "0" });
-            const need = Math.max(1, Math.ceil(kw.length / 2));
-            hits = ((found.query && found.query.search) || []).map(h => {
-                const snippet = aiDecode(h.snippet);
-                const hay = (h.title + " " + snippet).toLowerCase();
-                return { title: h.title, url: aiWikiUrl(h.title), snippet, n: kw.filter(k => hay.includes(aiStem(k))).length };
-            }).filter(h => h.n >= need && !shown.includes(h.title)).slice(0, 4);
-        } catch (err) { if (!best) throw err; }
-        let result;
-        if (best && best.picked.length) {
-            result = {
-                text: (best.exact ? "" : "I couldn't find that exact detail on the “" + best.title + "” page. Here is how it starts:\n") + best.picked.map(x => x.text).join("\n"),
-                links: [{ title: best.title, url: aiWikiUrl(best.title) }],
-                results: hits, resultsLabel: "Other pages that mention your words:"
-            };
-        } else if (hits.length) {
-            result = { text: "I didn't find a page for that exact name, but these SML Wiki pages mention your words:", results: hits };
-        } else {
-            result = { text: "I couldn't find that on the SML wiki. I only search the SML Wiki, so try a character, a video or the channel." };
+        const kids = [];
+        if (data.info.length) {
+            kids.push(el("dl", {}, data.info.slice(0, 8).flatMap(f => [el("dt", { text: f.label }), el("dd", { text: f.value })])));
         }
-        aiCache.set(key, result);
-        return result;
-    } catch (err) {
-        const local = aiLocalAnswer(kw);
-        if (local) return { text: local, note: "The wiki couldn't be reached, so this comes from the facts built into this page." };
-        return { text: "I couldn't reach the SML wiki just now. Check your connection and try again.", transient: true };
+        const intro = data.sentences.filter(x => x.para <= 2).slice(0, 3);
+        if (intro.length) kids.push(el("p", { text: intro.map(x => x.text).join(" ") }));
+        if (!kids.length) kids.push(el("p", { text: "No preview for this page. Open it on the wiki to read more." }));
+        box.replaceChildren(...kids);
+    } catch (_) {
+        box.replaceChildren(el("p", { text: "Couldn't load the preview. Try again, or open the page on the wiki." }));
     }
 }
 
-function aiAdd(kind, textLines, links, note, results, resultsLabel) {
-    const log = $("aiLog");
-    log.querySelector(".chat-empty")?.remove();
-    const body = el("div", { class: "txt" }, String(textLines).split("\n").map(line => el("p", { text: line })));
-    const kids = [];
-    if (kind !== "mine") kids.push(el("div", { class: "who", text: "SML AI" }));
-    kids.push(body);
-    if (note) kids.push(el("div", { class: "ai-src", text: note }));
-    if (links && links.length) kids.push(el("div", { class: "ai-src" }, [el("span", { text: "From the SML wiki:" }), ...links.map(l => el("a", { href: l.url, target: "_blank", rel: "noopener", text: l.title }))]));
-    if (results && results.length) {
-        if (resultsLabel) kids.push(el("div", { class: "ai-src", text: resultsLabel }));
-        kids.push(el("div", {}, results.map(h => el("div", { class: "ai-hit" }, [
-            el("a", { href: h.url, target: "_blank", rel: "noopener", text: h.title }),
-            h.snippet ? el("span", { text: h.snippet }) : el("span")
-        ]))));
-    }
-    const node = el("div", { class: "msg " + (kind === "mine" ? "mine" : "ai") + (kind === "thinking" ? " thinking" : "") }, kids);
-    log.appendChild(node);
-    log.scrollTop = log.scrollHeight;
-    return node;
+function aiHitCard(h) {
+    const prev = el("div", { class: "wk-prev", hidden: "" });
+    const btn = el("button", { class: "btn btn-small", type: "button", "aria-expanded": "false", text: "Preview" });
+    btn.addEventListener("click", () => {
+        const open = prev.hidden;
+        prev.hidden = !open;
+        btn.textContent = open ? "Hide preview" : "Preview";
+        btn.setAttribute("aria-expanded", String(open));
+        if (open && !prev.dataset.loaded) { prev.dataset.loaded = "1"; aiPreview(h.title, prev); }
+    });
+    const card = el("article", { class: "wk-hit" }, [
+        el("h3", {}, [el("a", { href: aiWikiUrl(h.title), target: "_blank", rel: "noopener", text: h.title })]),
+        el("p", {}, aiSnippetNodes(h.snippet)),
+        el("div", { class: "wk-actions" }, [btn, el("a", { href: aiWikiUrl(h.title), target: "_blank", rel: "noopener", text: "Open on the wiki ↗" })]),
+        prev
+    ]);
+    return { card, btn };
 }
 
-async function aiAsk(question) {
-    const q = question.replace(/\s+/g, " ").trim().slice(0, 160);
-    if (!q || aiBusy) return;
-    $("aiText").value = "";
-    aiAdd("mine", q);
-    if (chatBlocked(q)) { aiAdd("ai", "Let's keep it clean. Search for something about SML."); return; }
-    if (/^(hi|hello|hey|yo|sup)\b/i.test(q) && q.split(" ").length <= 3) { aiAdd("ai", "Hi! Type a question or a few keywords about an SML character, a video or the channel."); return; }
-    aiBusy = true;
+function aiNote(nodes) { $("aiNote").replaceChildren(...[].concat(nodes)); }
+
+async function aiSearch(raw, more) {
+    const q = aiClean(raw);
+    if (!q) return;
+    aiHideSuggest();
+    if (chatBlocked(q)) { aiNote("Let's keep it clean. Search for something about SML."); return; }
+    const run = ++ai.run;
+    if (!more) {
+        ai.query = q; ai.offset = 0;
+        $("aiText").value = q;
+        $("aiResults").replaceChildren();
+        $("aiMore").hidden = true;
+        aiNote("Searching the SML Wiki...");
+    } else {
+        $("aiMore").disabled = true;
+    }
     $("aiSend").disabled = true;
-    const waiting = aiAdd("thinking", "Searching the SML wiki...");
     try {
-        const r = await aiAnswer(q);
-        waiting.remove();
-        aiAdd("ai", r.text, r.links, r.note, r.results, r.resultsLabel);
+        const found = await aiApi({
+            action: "query", list: "search", srsearch: ai.query, srlimit: String(AI_PAGE), sroffset: String(ai.offset),
+            srnamespace: "0", srprop: "snippet", srinfo: "totalhits|suggestion"
+        });
+        if (run !== ai.run) return;
+        const hits = (found.query && found.query.search) || [];
+        const info = (found.query && found.query.searchinfo) || {};
+        ai.offset += hits.length;
+        ai.more = !!(found.continue && found.continue.sroffset !== undefined) && hits.length > 0;
+        if (!more && !hits.length) {
+            const nodes = [document.createTextNode("No wiki pages found for “" + ai.query + "”. Try different words.")];
+            if (info.suggestion) {
+                nodes.push(document.createTextNode(" Did you mean "));
+                nodes.push(el("button", { type: "button", text: info.suggestion, onclick: () => aiSearch(info.suggestion) }));
+                nodes.push(document.createTextNode("?"));
+            }
+            aiNote(nodes);
+            return;
+        }
+        const cards = hits.map(aiHitCard);
+        $("aiResults").append(...cards.map(c => c.card));
+        // An exact page-name match opens its preview straight away.
+        if (!more && hits.length && aiNorm(hits[0].title) === aiNorm(ai.query)) cards[0].btn.click();
+        const total = info.totalhits;
+        aiNote(typeof total === "number"
+            ? (total > ai.offset ? "Showing " + ai.offset + " of about " + total + " pages for “" + ai.query + "”" : total + " page" + (total === 1 ? "" : "s") + " for “" + ai.query + "”")
+            : "Results for “" + ai.query + "”");
+        $("aiMore").hidden = !ai.more;
+    } catch (err) {
+        if (run !== ai.run) return;
+        console.error(err);
+        aiNote("Couldn't reach the SML Wiki. Check your connection and try again.");
     } finally {
-        aiBusy = false;
-        $("aiSend").disabled = false;
+        if (run === ai.run) { $("aiSend").disabled = false; $("aiMore").disabled = false; }
     }
+}
+
+// ----- suggestions while typing -----
+function aiHideSuggest() {
+    clearTimeout(ai.sugTimer);
+    ai.sug = []; ai.on = -1; ai.sugRun++;
+    $("aiSuggest").hidden = true;
+    $("aiSuggest").replaceChildren();
+    $("aiText").setAttribute("aria-expanded", "false");
+}
+
+function aiShowSuggest(titles) {
+    ai.sug = titles; ai.on = -1;
+    const list = $("aiSuggest");
+    list.replaceChildren(...titles.map((t, i) => el("li", { role: "option", id: "aiSug" + i }, [
+        el("button", { type: "button", tabindex: "-1", text: t, onmousedown: e => e.preventDefault(), onclick: () => { aiSearch(t); } })
+    ])));
+    list.hidden = !titles.length;
+    $("aiText").setAttribute("aria-expanded", String(!!titles.length));
+}
+
+function aiMoveSuggest(dir) {
+    if (!ai.sug.length) return;
+    ai.on = (ai.on + dir + ai.sug.length + 1) % (ai.sug.length + 1);
+    if (ai.on === ai.sug.length) ai.on = -1;
+    [...$("aiSuggest").children].forEach((li, i) => li.classList.toggle("on", i === ai.on));
+    if (ai.on >= 0) { $("aiText").value = ai.sug[ai.on]; $("aiText").setAttribute("aria-activedescendant", "aiSug" + ai.on); }
+}
+
+function aiTyping() {
+    clearTimeout(ai.sugTimer);
+    const q = aiClean($("aiText").value);
+    if (q.length < 2) { aiHideSuggest(); return; }
+    ai.sugTimer = setTimeout(async () => {
+        const run = ++ai.sugRun;
+        try {
+            const data = await aiApi({ action: "opensearch", search: q, limit: "7", namespace: "0" });
+            if (run !== ai.sugRun || document.activeElement !== $("aiText")) return;
+            aiShowSuggest(Array.isArray(data) && Array.isArray(data[1]) ? data[1] : []);
+        } catch (_) { /* suggestions are optional */ }
+    }, 220);
 }
 
 function initAI() {
-    $("aiLog").appendChild(el("div", { class: "chat-empty", text: "Search the SML wiki to get started." }));
-    $("aiChips").replaceChildren(...AI_SUGGEST.map(q => el("button", { type: "button", text: q, onclick: () => aiAsk(q) })));
-    $("aiForm").addEventListener("submit", e => { e.preventDefault(); aiAsk($("aiText").value); });
+    $("aiChips").replaceChildren(el("span", { class: "chip", text: "Try:" }), ...AI_TRY.map(q => el("button", { type: "button", text: q, onclick: () => aiSearch(q) })));
+    $("aiForm").addEventListener("submit", e => { e.preventDefault(); aiSearch($("aiText").value); });
+    $("aiText").addEventListener("input", aiTyping);
+    $("aiText").addEventListener("keydown", e => {
+        if (e.key === "ArrowDown") { e.preventDefault(); aiMoveSuggest(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); aiMoveSuggest(-1); }
+        else if (e.key === "Escape") aiHideSuggest();
+    });
+    $("aiText").addEventListener("blur", () => setTimeout(aiHideSuggest, 150));
+    $("aiMore").addEventListener("click", () => aiSearch(ai.query, true));
+}
+
+// ---------------------------------------------------------------
+// Site Stats: people online, visits and version
+// ---------------------------------------------------------------
+const SITE_VERSION = "1.0.0";
+const SITE_BUILT = "2026-12-10";
+const SITE_UPDATES = [
+    "SML AI is now a BETA search bar for the SML Wiki, with suggestions as you type",
+    "New Site Stats page: people online, visits and the site version",
+    "Next-video timer uses a 2.4 to 2.6 day window",
+    "Line Finisher shows the episode video, and the quiz pools are bigger",
+    "Better scroll bars, scrollable tabs and settings, and phone scaling"
+];
+// Everyone running this page shares these counters. Change SITE_ID to start counting from zero.
+const SITE_ID = "smltube-8c1f4e2a";
+const COUNTER_HOST = "https://abacus.jasoncameron.dev";   // free visit counter service
+const ONLINE_TOPIC = SITE_ID + "-online";                 // heartbeats go through ntfy.sh, like the chat
+const ONLINE_BEAT_MS = 30000;
+const ONLINE_WINDOW_S = 75;
+const VISIT_GAP_MS = 30 * 60 * 1000;
+const VISIT_KEY = "smlTubeLastVisit";
+const ss = { range: "day", cache: new Map(), timer: null, beat: null, sid: "", loading: 0 };
+
+const SS_RANGES = [
+    { key: "day", label: "Last day", title: "Visits in the last 24 hours", note: "Counted per hour, in UTC." },
+    { key: "week", label: "Last week", title: "Visits in the last 7 days", note: "Counted per day, in UTC." },
+    { key: "year", label: "Last year", title: "Visits in the last 12 months", note: "Counted per calendar month, in UTC, this month plus the 11 before it." },
+    { key: "all", label: "Forever", title: "Visits since counting started", note: "Counting started with this version of the site." }
+];
+
+const pad2 = n => String(n).padStart(2, "0");
+const ssHourKey = d => "h-" + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + pad2(d.getUTCHours());
+const ssDayKey = d => "d-" + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate());
+const ssMonthKey = d => "m-" + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1);
+
+function ssBuckets(range) {
+    const now = new Date(), out = [];
+    if (range === "day") for (let i = 23; i >= 0; i--) { const d = new Date(now.getTime() - i * 3600e3); out.push({ key: ssHourKey(d), label: pad2(d.getUTCHours()) }); }
+    else if (range === "week") for (let i = 6; i >= 0; i--) { const d = new Date(now.getTime() - i * 864e5); out.push({ key: ssDayKey(d), label: d.toLocaleDateString([], { weekday: "short", timeZone: "UTC" }) }); }
+    else if (range === "year") for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); out.push({ key: ssMonthKey(d), label: d.toLocaleDateString([], { month: "short", timeZone: "UTC" }) }); }
+    else out.push({ key: "all", label: "All" });
+    return out;
+}
+
+async function ssGet(key) {
+    const res = await fetch(COUNTER_HOST + "/get/" + SITE_ID + "/" + key);
+    if (res.status === 404) return 0;
+    if (!res.ok) throw new Error("counter " + res.status);
+    const data = await res.json();
+    return Number(data.value) || 0;
+}
+
+// Count one visit per browser every 30 minutes.
+async function ssCountVisit() {
+    if (IS_FILE) return;
+    const last = Number(store(VISIT_KEY)) || 0;
+    if (Date.now() - last < VISIT_GAP_MS) return;
+    store(VISIT_KEY, Date.now());
+    const now = new Date();
+    for (const key of ["all", ssHourKey(now), ssDayKey(now), ssMonthKey(now)]) {
+        try { await fetch(COUNTER_HOST + "/hit/" + SITE_ID + "/" + key); } catch (_) { /* counting is best effort */ }
+    }
+}
+
+// "Online now": every open page sends a tiny heartbeat; anyone seen in the last 75 seconds is online.
+function ssBeat() {
+    if (IS_FILE || document.hidden) return;
+    fetch(CHAT_HOST + "/" + ONLINE_TOPIC, { method: "POST", body: ss.sid }).catch(() => {});
+}
+
+async function ssOnline() {
+    const res = await fetch(CHAT_HOST + "/" + ONLINE_TOPIC + "/json?poll=1&since=" + ONLINE_WINDOW_S + "s");
+    if (!res.ok) throw new Error("presence " + res.status);
+    const ids = new Set();
+    for (const line of (await res.text()).split("\n")) {
+        if (!line.trim()) continue;
+        try { const m = JSON.parse(line); if (m.event === "message" && m.message) ids.add(m.message); } catch (_) { /* skip */ }
+    }
+    if (ss.sid && !IS_FILE && !document.hidden) ids.add(ss.sid);
+    return ids.size;
+}
+
+function ssRenderTabs() {
+    $("ssRange").replaceChildren(...SS_RANGES.map(r => el("button", {
+        class: "sort-btn", role: "tab", "aria-selected": String(r.key === ss.range), text: r.label,
+        onclick: () => { ss.range = r.key; ssRenderTabs(); ssLoadVisits(false); }
+    })));
+}
+
+async function ssLoadVisits(force) {
+    const range = ss.range, meta = SS_RANGES.find(r => r.key === range);
+    $("ssVisitsLabel").textContent = meta.title;
+    $("ssNote").textContent = meta.note + (IS_FILE ? " Visits aren't counted while the page is opened as a local file." : "");
+    const cached = ss.cache.get(range);
+    if (!force && cached && Date.now() - cached.time < 60000) { ssDrawVisits(cached); return; }
+    const token = ++ss.loading;
+    $("ssStatus").textContent = "Loading...";
+    try {
+        const buckets = ssBuckets(range);
+        const counts = await Promise.all(buckets.map(b => ssGet(b.key)));
+        const data = { time: Date.now(), buckets, counts, total: counts.reduce((a, b) => a + b, 0) };
+        ss.cache.set(range, data);
+        if (token === ss.loading && range === ss.range) { ssDrawVisits(data); $("ssStatus").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+    } catch (err) {
+        console.error(err);
+        if (token === ss.loading) {
+            $("ssVisits").textContent = "-";
+            $("ssChart").replaceChildren();
+            $("ssStatus").textContent = "Visit counter unavailable";
+        }
+    }
+}
+
+function ssDrawVisits(data) {
+    $("ssVisits").textContent = new Intl.NumberFormat("en").format(data.total);
+    const max = Math.max(1, ...data.counts);
+    $("ssChart").hidden = data.buckets.length <= 1;
+    $("ssChart").replaceChildren(...(data.buckets.length > 1 ? data.buckets.map((b, i) => el("div", { class: "st-bar", title: b.label + ": " + data.counts[i] }, [
+        el("span", { text: String(data.counts[i]) }),
+        el("i", { style: "height:" + Math.round(data.counts[i] / max * 100) + "%" }),
+        el("span", { text: b.label })
+    ])) : []));
+}
+
+async function ssLoadOnline() {
+    try {
+        const n = await ssOnline();
+        $("ssOnline").textContent = String(n);
+        $("ssOnlineNote").textContent = n === 1 ? "Just you, right now" : "People with the site open";
+    } catch (_) {
+        $("ssOnline").textContent = "-";
+        $("ssOnlineNote").textContent = "Online counter unavailable";
+    }
+}
+
+function siteStatsOpen() {
+    $("ssVersion").textContent = "v" + SITE_VERSION;
+    $("ssBuilt").textContent = "Updated " + new Date(SITE_BUILT + "T12:00:00").toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+    $("ssLog").replaceChildren(...SITE_UPDATES.map(t => el("li", {}, [el("span", { text: t })])));
+    ssRenderTabs();
+    ssLoadVisits(false);
+    ssLoadOnline();
+    clearInterval(ss.timer);
+    ss.timer = setInterval(ssLoadOnline, 15000);
+}
+
+function siteStatsLeave() { clearInterval(ss.timer); ss.timer = null; }
+
+function siteStatsBoot() {
+    ss.sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+    $("ssRefresh").addEventListener("click", () => { ss.cache.clear(); ssLoadVisits(true); ssLoadOnline(); });
+    ssCountVisit();
+    ssBeat();
+    ss.beat = setInterval(ssBeat, ONLINE_BEAT_MS);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) ssBeat(); });
 }
 
 // ---------------------------------------------------------------
@@ -4992,7 +5188,7 @@ function initChat() {
 // Tabs
 // ---------------------------------------------------------------
 let collectionShown = false;
-const TABS = ["player", "search", "latest", "quiz", "rng", "guesser", "episode", "wordle", "sandbox", "line", "ai", "chat", "stats"];
+const TABS = ["player", "search", "latest", "quiz", "rng", "guesser", "episode", "wordle", "sandbox", "line", "ai", "chat", "stats", "sitestats"];
 
 function goTab(name, updateHash = true) {
     if (!TABS.includes(name)) name = "player";
@@ -5010,6 +5206,7 @@ function goTab(name, updateHash = true) {
     if (name === "sandbox") sbOpen(); else sbPause();
     if (name === "chat") chatOpen(); else chatClose();
     if (name === "stats") statsOpen();
+    if (name === "sitestats") siteStatsOpen(); else siteStatsLeave();
     if (name !== "line") lfHideVideo();
     if (name === "rng" && !collectionShown) { collectionShown = true; renderCollection(); }
 }
@@ -5035,6 +5232,7 @@ initTabs();
 initLine();
 initChat();
 initAI();
+siteStatsBoot();
 initWordle();
 initEpisode();
 initSettings();
